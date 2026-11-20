@@ -90,6 +90,19 @@ seed-screening-dry ORG_ID:
 seed-screening-clean ORG_ID:
     uv run python scripts/seed_preventive_health_screening.py --org-id {{ORG_ID}} --clean
 
+# Seed the demo CareTeams (+ participants) for one tenant
+# Usage: just seed-care-teams f5ea33b0-60b1-4a30-9791-8040829d9cc6
+seed-care-teams ORG_ID:
+    uv run python scripts/seed_care_teams.py --org-id {{ORG_ID}}
+
+# Same, but roll everything back at the end
+seed-care-teams-dry ORG_ID:
+    uv run python scripts/seed_care_teams.py --org-id {{ORG_ID}} --dry-run
+
+# Delete that org's matching care teams, then seed them fresh
+seed-care-teams-clean ORG_ID:
+    uv run python scripts/seed_care_teams.py --org-id {{ORG_ID}} --clean
+
 # ── VPS / Production ──────────────────────────────────────────────────────────
 
 IMAGE := "ghcr.io/naveenraj-g/fhir-server-v1"
@@ -143,6 +156,12 @@ vps-seed:
 # Extra flags: just vps-seed-screening <ORG_ID> --dry-run   (or --clean)
 vps-seed-screening ORG_ID *FLAGS:
     docker compose -f docker-compose.prod.yml run --rm screening-seeder --org-id {{ORG_ID}} {{FLAGS}}
+
+# Seed the demo care teams for one tenant on the VPS (one-shot, idempotent)
+# Usage: just vps-seed-care-teams f5ea33b0-60b1-4a30-9791-8040829d9cc6
+# Extra flags: just vps-seed-care-teams <ORG_ID> --dry-run   (or --clean)
+vps-seed-care-teams ORG_ID *FLAGS:
+    docker compose -f docker-compose.prod.yml run --rm care-team-seeder --org-id {{ORG_ID}} {{FLAGS}}
 
 # ── Migrations ────────────────────────────────────────────────────────────────
 

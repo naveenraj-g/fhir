@@ -133,6 +133,32 @@ services:
     networks:
       - fhir-net
 
+  # -- Care team seeder ----------------------------------------------------------
+  # Loads the demo CareTeams (+ participants/roles) for ONE tenant. Data is baked into the image.
+  #
+  # Usage (on the VPS):
+  #   docker compose -f docker-compose.prod.yml run --rm care-team-seeder --org-id <ORG_ID>
+  #   -- or --
+  #   just vps-seed-care-teams <ORG_ID>
+  #
+  # Extra flags are passed straight to the script: --dry-run, --clean, --status <status>
+  # Idempotent - re-running skips teams that already exist (matched by org + name + subject).
+
+  care-team-seeder:
+    image: ghcr.io/naveenraj-g/fhir-server-v1:latest
+    pull_policy: always
+    container_name: fhir-care-team-seeder
+    env_file: .env
+    entrypoint: ["python", "scripts/seed_care_teams.py"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    profiles:
+      - seed
+    networks:
+      - fhir-net
+
 volumes:
   postgres_data:
   redis_data:

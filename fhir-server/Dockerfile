@@ -38,6 +38,10 @@ COPY --chown=appuser:appgroup seed-all.sh ./
 # Preventive health screening seed (PlanDefinitions + ActivityDefinitions) — run on demand, see docker-compose.prod.yml
 COPY --chown=appuser:appgroup scripts/seed_preventive_health_screening.py ./scripts/
 COPY --chown=appuser:appgroup mock-data/sims-preventive-health-screening ./mock-data/sims-preventive-health-screening
+
+# Care team seed (CareTeams + participants) - run on demand, see docker-compose.prod.yml
+COPY --chown=appuser:appgroup scripts/seed_care_teams.py ./scripts/
+COPY --chown=appuser:appgroup mock-data/care-teams ./mock-data/care-teams
 RUN chmod +x ./entrypoint.sh ./seed-all.sh
 
 USER appuser

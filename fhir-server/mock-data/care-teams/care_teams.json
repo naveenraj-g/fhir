@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Cardiac Care Team",
+    "status": "active",
+    "subject_type": "Patient",
+    "subject_id": 10001,
+    "subject_display": "Demo Patient One",
+    "period_start": "2026-11-01T03:30:00+00:00"
+  },
+  {
+    "name": "Diabetes Management Team",
+    "status": "active",
+    "subject_type": "Patient",
+    "subject_id": 10002,
+    "subject_display": "Demo Patient Two",
+    "period_start": "2026-10-15T03:30:00+00:00",
+    "participants": [
+      {
+        "member_type": "Practitioner",
+        "member_id": 1,
+        "member_display": "Dr. Mock Endocrinologist",
+        "roles": [{"text": "Endocrinologist"}]
+      }
+    ]
+  },
+  {
+    "name": "Post-Surgery Recovery Team",
+    "status": "active",
+    "subject_type": "Patient",
+    "subject_id": 10003,
+    "subject_display": "Demo Patient Three",
+    "period_start": "2026-11-05T03:30:00+00:00",
+    "participants": [
+      {
+        "member_type": "Practitioner",
+        "member_id": 1,
+        "member_display": "Dr. Mock Surgeon",
+        "roles": [{"text": "Surgeon"}]
+      }
+    ]
+  },
+  {
+    "name": "Asthma Care Team",
+    "status": "proposed",
+    "subject_type": "Patient",
+    "subject_id": 10004,
+    "subject_display": "Demo Patient Four",
+    "period_start": "2026-11-10T03:30:00+00:00"
+  }
+]
