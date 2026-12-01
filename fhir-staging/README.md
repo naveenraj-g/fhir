@@ -30,7 +30,7 @@ whether a clinician has since signed off on it.
 |---|---|
 | `staging_record` | The flattened FHIR R4 `Attachment`, the filenest handle, the clinical-context ids, the extraction pipeline state, and the clinician review state |
 | `staging_observation` (+16 child tables) | The extracted results — a full flattened FHIR R4 Observation, ported column-for-column from `fhir-server`, so a staged row promotes without translation |
-| `imaging_slice` | Many per record: `file_id` (required), `summary`, and a `nodule` JSON object (`size_cm`, `location`, `type`, `margins`, `confidence`, plus any extra keys) |
+| `imaging_slice` | Many per record: `file_id` (required), `summary`, and a `nodule` JSON array of objects (each with `size_cm`, `location`, `type`, `margins`, `confidence`, plus any extra keys) |
 
 Every `staging_record` column is nullable for now. The agent's real output shape is not settled;
 tightening later is cheaper than undoing a constraint added too early.

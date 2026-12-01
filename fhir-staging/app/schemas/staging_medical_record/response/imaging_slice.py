@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,4 +21,4 @@ class PlainImagingSliceResponse(BaseModel):
     id: int = Field(..., description="Id of the imaging slice.")
     file_id: str = Field(..., description="filenest's opaque id for this slice's file.")
     summary: Optional[str] = None
-    nodule: Optional[PlainNoduleResponse] = None
+    nodule: Optional[List[PlainNoduleResponse]] = None

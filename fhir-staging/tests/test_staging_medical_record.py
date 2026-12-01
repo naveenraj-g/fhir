@@ -414,7 +414,10 @@ def _slice(**overrides) -> dict:
     body = {
         "file_id": "slice-1",
         "summary": "Solid nodule",
-        "nodule": {"size_cm": 1.4, "confidence": 0.92, "extra_key": ["kept"]},
+        "nodule": [
+            {"size_cm": 1.4, "confidence": 0.92, "extra_key": ["kept"]},
+            {"size_cm": 0.6},
+        ],
     }
     body.update(overrides)
     return body
@@ -440,7 +443,8 @@ async def test_imaging_slices_round_trip(client):
 
 
 @pytest.mark.parametrize(
-    "nodule", [{"size_cm": -1}, {"confidence": 1.5}, {"size_cm": "big"}, ["a"]]
+    "nodule",
+    [[{"size_cm": -1}], [{"confidence": 1.5}], [{"size_cm": "big"}], ["a"], {"size_cm": 1}],
 )
 async def test_imaging_slice_rejects_bad_nodule(client, nodule):
     r = await client.post(BASE, json=_record(imaging_slices=[_slice(nodule=nodule)]))

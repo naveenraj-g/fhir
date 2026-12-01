@@ -154,14 +154,23 @@ class StagingMedicalRecordCreateSchema(_StagingMedicalRecordFields):
                 "imaging_slices": [
                     {
                         "file_id": "f_01HQ8X2K9Z_slice_12",
-                        "summary": "Solid nodule in the right upper lobe.",
-                        "nodule": {
-                            "size_cm": 1.4,
-                            "location": "right upper lobe",
-                            "type": "solid",
-                            "margins": "smooth",
-                            "confidence": 0.92,
-                        },
+                        "summary": "Two nodules in the right upper lobe.",
+                        "nodule": [
+                            {
+                                "size_cm": 1.4,
+                                "location": "right upper lobe",
+                                "type": "solid",
+                                "margins": "smooth",
+                                "confidence": 0.92,
+                            },
+                            {
+                                "size_cm": 0.6,
+                                "location": "right upper lobe",
+                                "type": "ground-glass",
+                                "margins": "lobulated",
+                                "confidence": 0.74,
+                            },
+                        ],
                     }
                 ],
             }
@@ -237,14 +246,23 @@ class StagingMedicalRecordPatchSchema(_StagingMedicalRecordFields):
                 "imaging_slices": [
                     {
                         "file_id": "f_01HQ8X2K9Z_slice_12",
-                        "summary": "Solid nodule in the right upper lobe.",
-                        "nodule": {
-                            "size_cm": 1.4,
-                            "location": "right upper lobe",
-                            "type": "solid",
-                            "margins": "smooth",
-                            "confidence": 0.92,
-                        },
+                        "summary": "Two nodules in the right upper lobe.",
+                        "nodule": [
+                            {
+                                "size_cm": 1.4,
+                                "location": "right upper lobe",
+                                "type": "solid",
+                                "margins": "smooth",
+                                "confidence": 0.92,
+                            },
+                            {
+                                "size_cm": 0.6,
+                                "location": "right upper lobe",
+                                "type": "ground-glass",
+                                "margins": "lobulated",
+                                "confidence": 0.74,
+                            },
+                        ],
                     }
                 ],
             }

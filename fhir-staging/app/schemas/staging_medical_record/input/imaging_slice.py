@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,9 +10,20 @@ _NODULE_EXAMPLE = {
     "confidence": 0.92,
 }
 
+_NODULES_EXAMPLE = [
+    _NODULE_EXAMPLE,
+    {
+        "size_cm": 0.6,
+        "location": "right upper lobe",
+        "type": "ground-glass",
+        "margins": "lobulated",
+        "confidence": 0.74,
+    },
+]
+
 
 class NoduleInput(BaseModel):
-    """The nodule seen on a slice. Stored as JSON.
+    """One nodule seen on a slice. Stored as JSON.
 
     The fields below are the ones with a known meaning and type. Any other key is
     accepted and stored as sent, so the agent can report more without a schema
@@ -44,18 +55,18 @@ class ImagingSliceInput(BaseModel):
         json_schema_extra={
             "example": {
                 "file_id": "f_01HQ8X2K9Z_slice_12",
-                "summary": "Solid nodule in the right upper lobe.",
-                "nodule": _NODULE_EXAMPLE,
+                "summary": "Two nodules in the right upper lobe.",
+                "nodule": _NODULES_EXAMPLE,
             }
         },
     )
 
     file_id: str = Field(..., description="filenest's opaque id for this slice's file.")
     summary: Optional[str] = Field(None, description="Agent-written summary of the slice.")
-    nodule: Optional[NoduleInput] = Field(
+    nodule: Optional[List[NoduleInput]] = Field(
         None,
         description=(
-            "Details of the nodule on this slice. Extra keys beyond the listed "
-            "ones are allowed."
+            "The nodules on this slice, one object each. Extra keys beyond the "
+            "listed ones are allowed."
         ),
     )
