@@ -26,7 +26,7 @@ _ERR_VALIDATION = {
 
 _SINGLE_200 = {
     200: {
-        "description": "The staging record, with its extracted observations nested.",
+        "description": "The staging record, with its observations and imaging slices nested.",
         "content": {
             "application/json": {
                 "schema": inline_schema(
@@ -52,4 +52,4 @@ _LIST_200 = {
     }
 }
 
-_DELETE_204 = {204: {"description": "Deleted. Observations cascade with it."}}
+_DELETE_204 = {204: {"description": "Deleted. Observations and imaging slices cascade with it."}}

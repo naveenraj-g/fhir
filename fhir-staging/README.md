@@ -24,14 +24,15 @@ first. `status` and `review_status` are deliberately separate columns: the
 former tracks whether the agent finished extracting data, the latter tracks
 whether a clinician has since signed off on it.
 
-## Two tables
+## Tables
 
 | Table | What it holds |
 |---|---|
 | `staging_record` | The flattened FHIR R4 `Attachment`, the filenest handle, the clinical-context ids, the extraction pipeline state, and the clinician review state |
 | `staging_observation` (+16 child tables) | The extracted results — a full flattened FHIR R4 Observation, ported column-for-column from `fhir-server`, so a staged row promotes without translation |
+| `imaging_slice` | Many per record: `file_id` (required), `summary`, and a `nodule` JSON object (`size_cm`, `location`, `type`, `margins`, `confidence`, plus any extra keys) |
 
-Every column is nullable for now. The agent's real output shape is not settled;
+Every `staging_record` column is nullable for now. The agent's real output shape is not settled;
 tightening later is cheaper than undoing a constraint added too early.
 
 ## What this service deliberately is not
@@ -55,14 +56,14 @@ All under `/api/v1/staging-records`.
 |---|---|---|
 | POST | `/` | Register a document |
 | GET | `/` | List — filtered, sorted, paginated |
-| GET | `/{id}` | Fetch one, with its observation tree nested |
-| PATCH | `/{id}` | Update; write back extracted observations (the agent's write path) |
+| GET | `/{id}` | Fetch one, with its observation tree and imaging slices nested |
+| PATCH | `/{id}` | Update; write back extracted observations and imaging slices (the agent's write path) |
 | PATCH | `/{id}/review` | Record a clinician's accept/reject/needs-revision decision (the reviewer's write path) |
-| DELETE | `/{id}` | Delete; observations cascade |
+| DELETE | `/{id}` | Delete; observations and imaging slices cascade |
 
-⚠️ **`observations` on PATCH is REPLACE, not append.** Sending the key deletes
-every existing observation and inserts what you sent; sending `[]` clears them.
-Omit the key to leave them alone — an omitted key and an explicit `[]` are
+⚠️ **`observations` and `imaging_slices` on PATCH are REPLACE, not append.**
+Sending a key deletes every existing row of that list and inserts what you sent;
+sending `[]` clears it. Omit the key to leave it alone — an omitted key and an explicit `[]` are
 different requests.
 
 `/review` is a separate endpoint from the generic PATCH on purpose: the agent

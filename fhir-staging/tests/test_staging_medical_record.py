@@ -407,6 +407,94 @@ async def test_patch_rejects_unknown_field(client):
     assert r.status_code == 422
 
 
+# ── Imaging slices ────────────────────────────────────────────────────────────
+
+
+def _slice(**overrides) -> dict:
+    body = {
+        "file_id": "slice-1",
+        "summary": "Solid nodule",
+        "nodule": {"size_cm": 1.4, "confidence": 0.92, "extra_key": ["kept"]},
+    }
+    body.update(overrides)
+    return body
+
+
+async def test_imaging_slices_round_trip(client):
+    r = await client.post(
+        BASE,
+        json=_record(imaging_slices=[_slice(), {"file_id": "slice-2"}]),
+    )
+    assert r.status_code == 201, r.text
+    created = r.json()
+
+    fetched = (await client.get(f"{BASE}{created['id']}")).json()
+    listed = (await client.get(BASE)).json()["data"][0]
+    for body in (created, fetched, listed):
+        # Returned in insertion (id) order.
+        assert [s["id"] for s in body["imaging_slices"]] == [1, 2]
+        slices = {s["file_id"]: s for s in body["imaging_slices"]}
+        assert len(slices) == 2
+        assert slices["slice-1"]["nodule"] == _slice()["nodule"]
+        assert slices["slice-2"]["nodule"] is None
+
+
+@pytest.mark.parametrize(
+    "nodule", [{"size_cm": -1}, {"confidence": 1.5}, {"size_cm": "big"}, ["a"]]
+)
+async def test_imaging_slice_rejects_bad_nodule(client, nodule):
+    r = await client.post(BASE, json=_record(imaging_slices=[_slice(nodule=nodule)]))
+    assert r.status_code == 422
+
+
+async def test_imaging_slice_requires_file_id(client):
+    r = await client.post(BASE, json=_record(imaging_slices=[{"summary": "no file"}]))
+    assert r.status_code == 422
+
+
+async def test_patch_imaging_slices_replace_omit_and_clear(client):
+    created = (
+        await client.post(
+            BASE,
+            json=_record(
+                imaging_slices=[_slice()], observations=[_staging_observation()]
+            ),
+        )
+    ).json()
+    url = f"{BASE}{created['id']}"
+
+    replaced = (
+        await client.patch(url, json={"imaging_slices": [_slice(file_id="new")]})
+    ).json()
+    assert [s["file_id"] for s in replaced["imaging_slices"]] == ["new"]
+    # Replacing one child list leaves the other alone.
+    assert len(replaced["observations"]) == 1
+
+    omitted = (await client.patch(url, json={"status": "processing"})).json()
+    assert [s["file_id"] for s in omitted["imaging_slices"]] == ["new"]
+
+    cleared = (await client.patch(url, json={"imaging_slices": []})).json()
+    assert cleared["imaging_slices"] == []
+
+
+async def test_delete_cascades_to_imaging_slices(client):
+    created = (
+        await client.post(BASE, json=_record(imaging_slices=[_slice()]))
+    ).json()
+    assert (await client.delete(f"{BASE}{created['id']}")).status_code == 204
+
+    from sqlalchemy import func, select
+
+    from app.models.staging_medical_record import ImagingSlice
+
+    db = __import__("app.main", fromlist=["container"]).container.core.database()
+    async with db.session() as session:
+        count = (
+            await session.execute(select(func.count()).select_from(ImagingSlice))
+        ).scalar_one()
+        assert count == 0
+
+
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 

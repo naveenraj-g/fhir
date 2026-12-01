@@ -153,9 +153,9 @@ class _CoreMixin:
         return rows, total
 
     async def delete(self, staging_medical_record_id: int) -> bool:
-        """Deletes the record and, by cascade, every staging_observation hanging off
-        it (delete-orphan on StagingMedicalRecordModel.observations). Returns False
-        when there was nothing to delete."""
+        """Deletes the record and, by cascade, every staging_observation and
+        imaging slice hanging off it (delete-orphan on both relationships).
+        Returns False when there was nothing to delete."""
         async with self.session_factory() as session:
             stmt = _with_relationships(
                 select(StagingMedicalRecordModel).where(

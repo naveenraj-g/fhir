@@ -50,13 +50,15 @@ _SORTABLE_FIELDS = {
 
 
 def _with_relationships(stmt):
-    """Eager-load the whole staging_observation tree, four levels deep.
+    """Eager-load the imaging slices and the whole staging_observation tree,
+    four levels deep.
 
     Everything the serializer touches must be loaded here. Under asyncio a
     lazy load raises rather than silently issuing a query, so a missing
     selectinload is a hard failure at serialization time, not a slow response.
     """
     return stmt.options(
+        selectinload(StagingMedicalRecordModel.imaging_slices),
         selectinload(StagingMedicalRecordModel.observations).options(
             selectinload(StagingObservationModel.identifiers),
             selectinload(StagingObservationModel.based_on),

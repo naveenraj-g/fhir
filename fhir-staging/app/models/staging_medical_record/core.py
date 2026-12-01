@@ -3,9 +3,10 @@
 Holds three things: where the file is (a flattened FHIR R4 Attachment plus the
 filenest handle), what clinical context it belongs to (patient, encounter,
 service request, …), and how extraction went (status, error, timestamps). The
-Observations the agent pulls out of the file hang off `observations`.
+Observations the agent pulls out of the file hang off `observations`, and any
+imaging slices off `imaging_slices`.
 
-Every column is nullable by design for now. The agent's real output shape isn't
+Every column here is nullable by design for now. The agent's real output shape isn't
 settled yet, and a NOT NULL constraint added early is a migration to undo
 later; tightening them once the flow is proven is the cheaper direction.
 """
@@ -120,4 +121,10 @@ class StagingMedicalRecordModel(Base):
         "StagingObservationModel",
         back_populates="staging_medical_record",
         cascade="all, delete-orphan",
+    )
+    imaging_slices = relationship(
+        "ImagingSlice",
+        back_populates="staging_medical_record",
+        cascade="all, delete-orphan",
+        order_by="ImagingSlice.id",
     )

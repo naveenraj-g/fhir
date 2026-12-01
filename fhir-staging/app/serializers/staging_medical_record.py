@@ -59,4 +59,13 @@ def to_plain_staging_medical_record(rec: "StagingMedicalRecordModel") -> dict:
             to_plain_staging_observation(o, staging_medical_record_id=rec.staging_medical_record_id)
             for o in rec.observations
         ],
+        "imaging_slices": [
+            {
+                "id": s.id,
+                "file_id": s.file_id,
+                "summary": s.summary,
+                "nodule": s.nodule,
+            }
+            for s in rec.imaging_slices
+        ],
     }

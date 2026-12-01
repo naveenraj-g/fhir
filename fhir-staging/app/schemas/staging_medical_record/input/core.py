@@ -1,8 +1,9 @@
 """Create and patch schemas for a staging record.
 
-Both accept the extracted `observations` list inline — observations are not
-separately addressable in this API, so the staging record is the only unit of
-write. See StagingMedicalRecordPatchSchema's docstring for the replace semantics.
+Both accept the extracted `observations` and `imaging_slices` lists inline —
+neither is separately addressable in this API, so the staging record is the only
+unit of write. See StagingMedicalRecordPatchSchema's docstring for the replace
+semantics.
 """
 
 from datetime import datetime
@@ -12,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import StagingReviewStatus, StagingStatus
 
+from .imaging_slice import ImagingSliceInput
 from .staging_observation import StagingObservationInput
 
 _ATTACHMENT_DESCRIPTIONS = {
@@ -35,7 +37,7 @@ class _StagingMedicalRecordFields(BaseModel):
     Create and patch take exactly the same field set here because nothing on
     this table is immutable: a record can be re-pointed at a different file or
     re-associated with a different encounter as the agent learns more. The two
-    schemas differ only in their staging_observation semantics and their examples.
+    schemas differ only in their child-list semantics and their examples.
     """
 
     # ── Attachment (flattened FHIR R4 Attachment) ────────────────────────────
@@ -149,6 +151,19 @@ class StagingMedicalRecordCreateSchema(_StagingMedicalRecordFields):
                 "service_request_id": 80001,
                 "status": "pending",
                 "created_by": "agent-intake",
+                "imaging_slices": [
+                    {
+                        "file_id": "f_01HQ8X2K9Z_slice_12",
+                        "summary": "Solid nodule in the right upper lobe.",
+                        "nodule": {
+                            "size_cm": 1.4,
+                            "location": "right upper lobe",
+                            "type": "solid",
+                            "margins": "smooth",
+                            "confidence": 0.92,
+                        },
+                    }
+                ],
             }
         },
     )
@@ -164,19 +179,22 @@ class StagingMedicalRecordCreateSchema(_StagingMedicalRecordFields):
             "document has not been processed yet."
         ),
     )
+    imaging_slices: Optional[List[ImagingSliceInput]] = Field(
+        None, description="Imaging slices to attach to this record."
+    )
 
 
 class StagingMedicalRecordPatchSchema(_StagingMedicalRecordFields):
     """Partial update. Only the fields actually present in the body are applied.
 
     This is the call the agent makes when it finishes: status, processed_at,
-    and the observations it pulled out of the file.
+    and the observations and imaging slices it pulled out of the file.
 
-    ⚠️ `observations` is REPLACE, not append. Sending the key at all deletes
-    every existing staging_observation on this record and inserts what you sent;
-    sending `[]` deletes them all. Omit the key entirely to leave them
-    untouched. That distinction is what `exclude_unset=True` buys — an omitted
-    key and an explicit `[]` are different requests.
+    ⚠️ `observations` and `imaging_slices` are REPLACE, not append. Sending
+    either key at all deletes every existing row of that list on this record and
+    inserts what you sent; sending `[]` deletes them all. Omit the key entirely
+    to leave that list untouched. That distinction is what `exclude_unset=True`
+    buys — an omitted key and an explicit `[]` are different requests.
     """
 
     model_config = ConfigDict(
@@ -216,6 +234,19 @@ class StagingMedicalRecordPatchSchema(_StagingMedicalRecordFields):
                         ],
                     }
                 ],
+                "imaging_slices": [
+                    {
+                        "file_id": "f_01HQ8X2K9Z_slice_12",
+                        "summary": "Solid nodule in the right upper lobe.",
+                        "nodule": {
+                            "size_cm": 1.4,
+                            "location": "right upper lobe",
+                            "type": "solid",
+                            "margins": "smooth",
+                            "confidence": 0.92,
+                        },
+                    }
+                ],
             }
         },
     )
@@ -229,6 +260,13 @@ class StagingMedicalRecordPatchSchema(_StagingMedicalRecordFields):
         description=(
             "Replaces the record's entire observation list. Omit to leave the "
             "existing observations alone; send [] to clear them."
+        ),
+    )
+    imaging_slices: Optional[List[ImagingSliceInput]] = Field(
+        None,
+        description=(
+            "Replaces the record's entire imaging slice list. Omit to leave the "
+            "existing slices alone; send [] to clear them."
         ),
     )
 

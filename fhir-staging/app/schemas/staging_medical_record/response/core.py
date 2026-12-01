@@ -10,6 +10,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .imaging_slice import PlainImagingSliceResponse
 from .staging_observation import PlainStagingObservationResponse
 
 
@@ -67,6 +68,9 @@ class PlainStagingMedicalRecordResponse(BaseModel):
 
     observations: Optional[List[PlainStagingObservationResponse]] = Field(
         None, description="Observations the agent extracted from this document."
+    )
+    imaging_slices: Optional[List[PlainImagingSliceResponse]] = Field(
+        None, description="Imaging slices attached to this record."
     )
 
 

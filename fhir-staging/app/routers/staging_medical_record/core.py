@@ -48,7 +48,8 @@ logger = get_logger(__name__)
         "`status` defaults to `pending`, which is what places the record on the "
         "agent's work queue (`GET /staging-records?status=pending`). "
         "`observations` may be supplied here but is normally omitted: the "
-        "document has not been read yet."
+        "document has not been read yet. `imaging_slices` is an optional array "
+        "of slices to attach; each one requires a `file_id`."
     ),
     responses={**_SINGLE_201, **_ERR_VALIDATION},
 )
@@ -85,8 +86,8 @@ async def create_staging_medical_record(
         "The agent's work queue is `?status=pending`. Pass `total_mode=none` to "
         "skip the COUNT(*) when only the current page is needed — `total` then "
         "comes back null.\n\n"
-        "Observations come back nested on every row; they are not themselves a "
-        "query surface."
+        "Observations and imaging slices come back nested on every row; they "
+        "are not themselves a query surface."
     ),
     responses=_LIST_200,
 )
@@ -166,8 +167,9 @@ async def list_staging_medical_records(
     operation_id="get_staging_medical_record_by_id",
     summary="Retrieve a staging record by public staging_record_id",
     description=(
-        "Returns the record with its full staging_observation tree nested — including "
-        "each staging_observation's components, reference ranges and codings."
+        "Returns the record with its imaging slices and its full "
+        "staging_observation tree nested — including each staging_observation's "
+        "components, reference ranges and codings."
     ),
     responses={**_SINGLE_200, **_ERR_NOT_FOUND},
 )
@@ -200,16 +202,17 @@ async def get_staging_medical_record(
 @router.patch(
     "/{staging_record_id}",
     operation_id="patch_staging_medical_record",
-    summary="Update a staging record, and write back extracted observations",
+    summary="Update a staging record, and write back extracted data",
     description=(
         "Applies only the fields present in the request body. This is the call "
         "the agent makes when it finishes: `status`, `processed_at`, and the "
-        "`observations` it pulled out of the file — or `status: failed` with an "
-        "`error_message`.\n\n"
-        "⚠️ `observations` REPLACES the whole list. Sending the key deletes "
-        "every existing staging_observation on this record and inserts what you sent; "
-        "sending `[]` clears them. Omit the key entirely to leave them "
-        "untouched — an omitted key and an explicit `[]` are different requests."
+        "`observations` and `imaging_slices` it pulled out of the file — or "
+        "`status: failed` with an `error_message`.\n\n"
+        "⚠️ `observations` and `imaging_slices` each REPLACE the whole list. "
+        "Sending a key deletes every existing row of that list on this record "
+        "and inserts what you sent; sending `[]` clears it. Omit the key "
+        "entirely to leave it untouched — an omitted key and an explicit `[]` "
+        "are different requests."
     ),
     responses={**_SINGLE_200, **_ERR_NOT_FOUND, **_ERR_VALIDATION},
 )
@@ -288,9 +291,10 @@ async def review_staging_medical_record(
     operation_id="delete_staging_medical_record",
     summary="Delete a staging record",
     description=(
-        "Removes the record and, by cascade, every staging_observation extracted from "
-        "it. There is no soft-delete: this is a staging area, and a record that "
-        "should not be promoted should not linger."
+        "Removes the record and, by cascade, its imaging slices and every "
+        "staging_observation extracted from it. There is no soft-delete: this is "
+        "a staging area, and a record that should not be promoted should not "
+        "linger."
     ),
     responses={**_DELETE_204, **_ERR_NOT_FOUND},
 )

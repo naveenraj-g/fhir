@@ -1,4 +1,5 @@
 from .core import PaginatedStagingMedicalRecordResponse, PlainStagingMedicalRecordResponse
+from .imaging_slice import PlainImagingSliceResponse, PlainNoduleResponse
 from .staging_observation import (
     PlainStagingObservationAppliesTo,
     PlainStagingObservationBasedOn,
@@ -21,6 +22,8 @@ from .staging_observation import (
 
 __all__ = [
     "PaginatedStagingMedicalRecordResponse",
+    "PlainImagingSliceResponse",
+    "PlainNoduleResponse",
     "PlainStagingObservationAppliesTo",
     "PlainStagingObservationBasedOn",
     "PlainStagingObservationCategory",

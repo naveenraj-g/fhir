@@ -3,6 +3,7 @@ from .core import (
     StagingMedicalRecordPatchSchema,
     StagingReviewInput,
 )
+from .imaging_slice import ImagingSliceInput, NoduleInput
 from .staging_observation import (
     StagingObservationAppliesToInput,
     StagingObservationBasedOnInput,
@@ -21,6 +22,8 @@ from .staging_observation import (
 )
 
 __all__ = [
+    "ImagingSliceInput",
+    "NoduleInput",
     "StagingObservationAppliesToInput",
     "StagingObservationBasedOnInput",
     "StagingObservationCategoryInput",
